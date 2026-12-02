@@ -86,6 +86,36 @@ function parseSlashCommand(message) {
 // (no trailing \b: an accented ending like "ejecutaré" is not a word char)
 const ANNOUNCE_RE = /(^|\s)(voy a (ejecutar|correr|revisar|verificar|consultar)|vamos a (ejecutar|correr)|proced(o|amos) a|ejecutar[ée]|ejecuto ahora|déjame (ejecutar|revisar)|let me (run|check)|i(?:'| wi)ll (run|check|execute)|a continuaci[óo]n)/i;
 
+// A model claiming it scheduled something, and a Google Calendar URL.
+const EVENT_CLAIM_RE = /(evento\s+(creado|agendado|registrado|a[ñn]adido)|event\s+created|he\s+(creado|agendado)|ya\s+(est[áa]|qued[óo])\s+(creado|agendado|en\s+tu\s+calendario)|cita\s+(creada|agendada)|added\s+to\s+your\s+calendar)/i;
+const CAL_LINK_RE = /https?:\/\/[^\s)\]]*(?:calendar\.google\.com|google\.com\/calendar)[^\s)\]]*/gi;
+
+/**
+ * Small local models used to announce "✅ Evento creado" with a fabricated
+ * Google Calendar link — which is how a new meeting ended up pointing at an
+ * unrelated existing event. A confirmation is only allowed to survive when
+ * create_event actually came back with an id, and the only links that survive
+ * are the ones the API returned.
+ */
+function guardCalendarClaims(text, attempts) {
+  if (!text) return text;
+  const created = attempts.filter((r) => r && r.ok !== false && r.id);
+
+  if (created.length) {
+    const allowed = new Set(created.map((r) => r.htmlLink).filter(Boolean));
+    const real = created[0].htmlLink || "";
+    return text.replace(CAL_LINK_RE, (u) => (allowed.has(u) ? u : real));
+  }
+  if (!EVENT_CLAIM_RE.test(text)) return text;
+
+  const failed = attempts.find((r) => r && (r.ok === false || !r.id));
+  const why = failed
+    ? (failed.ask || failed.error || "La herramienta falló.")
+    : "El modelo nunca llamó a create_event.";
+  return `⚠️ **No se creó ningún evento.** ${why}\n\n` +
+    `_(Descarté la confirmación del modelo: Google Calendar no devolvió ningún evento.)_`;
+}
+
 // Render a tool result as readable markdown for the chat.
 function formatToolResult(name, res) {
   if (!res || typeof res !== "object") return "```\n" + String(res) + "\n```";
@@ -170,6 +200,7 @@ export async function runAgent({ sessionId, channel, userMessage, onEvent, model
   }
   let announced = false;
   let nudged = false;
+  const eventAttempts = [];   // every create_event result this turn
 
   // Give the model the current date/time (LLMs don't know it) so it resolves
   // "today"/"tomorrow" correctly and emits ISO 8601 with the right date/offset.
@@ -180,7 +211,12 @@ export async function runAgent({ sessionId, channel, userMessage, onEvent, model
   });
   const system =
     `${config.systemPrompt}\n\nFecha y hora actual: ${nowStr} (America/Puerto_Rico, UTC-04:00). ` +
-    `Usa esto para resolver fechas relativas ("hoy", "mañana", "el viernes") y genera timestamps ISO 8601 con offset -04:00.`;
+    `Usa esto para resolver fechas relativas ("hoy", "mañana", "el viernes") y genera timestamps ISO 8601 con offset -04:00.\n\n` +
+    `CALENDARIO: para create_event pasa las palabras literales del usuario en "date" y "time" ` +
+    `(p. ej. date:"mañana", time:"9:30am"). No calcules la fecha, el día de la semana ni el formato ISO: ` +
+    `el servidor lo resuelve. Al confirmar, copia textualmente el campo "human" del resultado y el enlace "htmlLink". ` +
+    `Si la herramienta devuelve "ask", hazle esa pregunta al usuario. Nunca digas que creaste un evento sin haber ` +
+    `recibido un "id" de la herramienta.`;
 
   for (let step = 0; step < config.maxAgentSteps; step++) {
     const { text, toolCalls, provider, model, host } = await runModel({
@@ -212,6 +248,7 @@ export async function runAgent({ sessionId, channel, userMessage, onEvent, model
       for (const tc of toolCalls) {
         emit({ type: "tool_call", name: tc.name, input: tc.input });
         const result = await dispatch(tc.name, tc.input);
+        if (tc.name === "create_event") eventAttempts.push(result);
         lastTool = { name: tc.name, result };
         emit({ type: "tool_result", name: tc.name, result });
         await memory.append({ sessionId, role: "tool", toolName: tc.name, toolResult: result });
@@ -242,7 +279,7 @@ export async function runAgent({ sessionId, channel, userMessage, onEvent, model
     }
 
     // No tool calls -> this is the final answer (or a clarifying question).
-    finalText = text || "";
+    finalText = guardCalendarClaims(text || "", eventAttempts);
     messages.push({ role: "assistant", content: finalText });
     await memory.append({ sessionId, role: "assistant", content: finalText });
     emit({ type: "text", text: finalText });

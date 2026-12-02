@@ -51,7 +51,18 @@ function loadRoutes() {
 const ROUTES = loadRoutes();
 
 // ── Classifier (cheap heuristics; zero extra latency) ───────────────────────
-const CODE_RE = /```|\b(bug|error|stack ?trace|traceback|exception|compile|deploy|refactor|regex|docker|kubernetes|k8s|terraform|ansible|sql|query|endpoint|api|función|funcion|function|script|clase|class|import|npm|pip|git|yaml|json|bash|shell|nginx)\b|\b(python|javascript|typescript|node|java|golang|rust|c\+\+|c#|php|ruby|kotlin|swift)\b/i;
+// Unambiguous code / infrastructure signals.
+const CODE_RE = /```|\b(bug|stack ?trace|traceback|exception|compile|deploy|refactor|regex|docker|kubernetes|k8s|terraform|ansible|sql|query|endpoint|api|función|funcion|function|script|clase|class|import|npm|pip|git|yaml|json|bash|shell|nginx)\b/i;
+
+// Programming-language names double as ordinary proper nouns: "la Contable Ruby"
+// used to route a calendar request to qwen2.5-coder, and "node" is the name of
+// half this homelab. They only mean "coding" next to a programming context word.
+const LANG_RE = /\b(python|javascript|typescript|node|java|golang|rust|c\+\+|c#|php|ruby|kotlin|swift)\b/i;
+const LANG_CTX_RE = /\b(código|codigo|code|programa\w*|librería|libreria|library|paquete|package|versión|version|instalar?|install|compilar?|sintaxis|syntax|framework|dependencia|dependency|repo\w*|escribe|write|ejemplo|example)\b/i;
+
+// Scheduling is a tool-calling task, never a coding one. Checked before CODE_RE
+// so a meeting with someone named after a language stays on the tool model.
+const CAL_RE = /\b(agenda\w*|agéndame|agendame|calendario|calendar|evento|event|reuni[óo]n|meeting|cita|appointment|schedule|recordatorio)\b/i;
 const REASON_RE = /\b(por ?qué|porque|calcula|cálculo|calculo|demuestra|demostrar|resuelve|resolver|razona|razonamiento|analiza|análisis|analisis|compara|comparación|estrategia|optimiza|prueba matemática|paso a paso|step ?by ?step|prove|proof|derive|reason|logic|lógica|logica|math|matemática|matematica|ecuación|ecuacion)\b/i;
 const GREET_RE = /^(hola+|hey|buenas|buenos días|buenos dias|buenas tardes|buenas noches|qué tal|que tal|cómo estás|como estas|gracias|muchas gracias|ok|okay|vale|perfecto|genial|adiós|adios|chao|hi|hello|thanks|thank you)[\s!.,]*$/i;
 // Planning / multi-step decomposition benefits from the strongest model (Claude):
@@ -74,7 +85,10 @@ export function classify(message) {
   // or if you force it from the model dropdown. Keeps Claude optional.
   if (m.startsWith("/")) return "general";
   if (/\brun_on_node\b/i.test(m) || (NODES_RE.test(m) && INFRA_RE.test(m))) return "general";
+  // Calendar work is tool calling, not code.
+  if (CAL_RE.test(m)) return "general";
   if (CODE_RE.test(m)) return "coding";
+  if (LANG_RE.test(m) && LANG_CTX_RE.test(m)) return "coding";
   if (REASON_RE.test(m)) return "reasoning";
   if (len > 800) return "complex";           // long, likely needs the strongest model
   if (len <= 30 && GREET_RE.test(m)) return "trivial";

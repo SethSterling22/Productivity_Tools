@@ -12,6 +12,7 @@ import { webSearch } from "./websearch.js";
 import { queryMetrics } from "./metrics.js";
 import * as ncfs from "./nextcloud.js";
 import * as sshmod from "./ssh.js";
+import { buildEvent } from "./datetime.js";
 
 // Tools implemented in-process (no external HTTP hop).
 const BUILTINS = {
@@ -153,11 +154,31 @@ export async function dispatch(name, input) {
   else if (ep.type === "http") url = ep.url;
   else return { ok: false, error: `Unsupported endpoint type: ${ep.type}` };
 
+  // create_event speaks human. The model forwards the user's own words
+  // ("mañana", "9:30am") and we resolve them to ISO 8601 here, deterministically
+  // — small models are unreliable at date arithmetic and used to invent both the
+  // weekday and the confirmation link. n8n still receives strict start/end.
+  let payload = input || {};
+  let built = null;
+  if (name === "create_event") {
+    if (!String(payload.title || "").trim()) {
+      return { ok: false, error: "Falta el título del evento.", ask: "¿Cómo quieres titular el evento?" };
+    }
+    built = buildEvent(payload);
+    if (!built.ok) return { ok: false, error: built.error, ask: built.ask, got: built.got };
+    payload = {
+      title: String(payload.title).trim(),
+      description: payload.description || "",
+      start: built.start,
+      end: built.end,
+    };
+  }
+
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(input || {}),
+      body: JSON.stringify(payload),
     });
     const text = await res.text();
     let body;
@@ -170,6 +191,18 @@ export async function dispatch(name, input) {
       // are captured too.
       const m = /Note saved:\s*"?(.+?\.md)"?[\s(]/.exec((body.result || "") + " ");
       if (m) rag.indexNoteByPath(m[1].trim()).catch(() => {});
+    }
+    // A calendar event only counts as created when Google hands back an id.
+    // Anything else is a failure the model must not dress up as success.
+    if (name === "create_event") {
+      if (!body || body.ok === false || !body.id) {
+        return {
+          ok: false,
+          error: "Google Calendar no confirmó la creación del evento.",
+          detail: body && (body.error || body.detail || body.raw || body),
+        };
+      }
+      return { ...body, human: built.human, weekday: built.weekday, notes: built.notes };
     }
     return body;
   } catch (err) {

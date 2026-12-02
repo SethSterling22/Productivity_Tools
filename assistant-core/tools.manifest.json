@@ -7,15 +7,35 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "title": { "type": "string", "description": "Short imperative title." },
-          "description": { "type": "string", "description": "Optional details/context." },
-          "project": { "type": "string", "description": "Optional Linear project id to file it under (from list_projects)." },
-          "parent": { "type": "string", "description": "Optional parent issue id to make this a subtask (from list_tasks)." }
+          "title": {
+            "type": "string",
+            "description": "Short imperative title."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional details/context."
+          },
+          "project": {
+            "type": "string",
+            "description": "Optional Linear project id to file it under (from list_projects)."
+          },
+          "parent": {
+            "type": "string",
+            "description": "Optional parent issue id to make this a subtask (from list_tasks)."
+          }
         },
-        "required": ["title"]
+        "required": [
+          "title"
+        ]
       },
-      "endpoint": { "type": "n8n_webhook", "path": "/tool/create_task" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "n8n_webhook",
+        "path": "/tool/create_task"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Linear",
       "icon": "check-square"
     },
@@ -25,16 +45,43 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "title": { "type": "string", "description": "The plan/goal = the parent task title." },
-          "description": { "type": "string", "description": "Optional details for the parent." },
-          "project": { "type": "string", "description": "Optional EXISTING Linear project id (from list_projects)." },
-          "new_project": { "type": "string", "description": "Optional NAME of a new project to create and file the whole plan under." },
-          "subtasks": { "type": "array", "items": { "type": "string" }, "description": "Subtask titles; each becomes a child issue under the parent." }
+          "title": {
+            "type": "string",
+            "description": "The plan/goal = the parent task title."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional details for the parent."
+          },
+          "project": {
+            "type": "string",
+            "description": "Optional EXISTING Linear project id (from list_projects)."
+          },
+          "new_project": {
+            "type": "string",
+            "description": "Optional NAME of a new project to create and file the whole plan under."
+          },
+          "subtasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Subtask titles; each becomes a child issue under the parent."
+          }
         },
-        "required": ["title", "subtasks"]
+        "required": [
+          "title",
+          "subtasks"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "create_plan" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "create_plan"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Linear",
       "icon": "list-tree"
     },
@@ -44,13 +91,27 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "name": { "type": "string", "description": "Project name." },
-          "description": { "type": "string", "description": "Optional project description." }
+          "name": {
+            "type": "string",
+            "description": "Project name."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional project description."
+          }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
-      "endpoint": { "type": "n8n_webhook", "path": "/tool/create_project" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "n8n_webhook",
+        "path": "/tool/create_project"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Linear",
       "icon": "folder-plus"
     },
@@ -60,21 +121,42 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "state": { "type": "string", "description": "Optional state filter, e.g. 'Todo', 'In Progress', 'Done', 'Backlog'." },
-          "limit": { "type": "integer", "description": "Max tasks (default 50)." }
+          "state": {
+            "type": "string",
+            "description": "Optional state filter, e.g. 'Todo', 'In Progress', 'Done', 'Backlog'."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max tasks (default 50)."
+          }
         }
       },
-      "endpoint": { "type": "n8n_webhook", "path": "/tool/list_tasks" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "n8n_webhook",
+        "path": "/tool/list_tasks"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Linear",
       "icon": "list-checks"
     },
     {
       "name": "list_projects",
       "description": "List the user's active Linear projects (id, name, progress). Use to group tasks, to answer 'what projects do I have', or to get a project id before creating a task under it.",
-      "input_schema": { "type": "object", "properties": {} },
-      "endpoint": { "type": "n8n_webhook", "path": "/tool/list_projects" },
-      "channels": ["dashboard", "telegram"],
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "endpoint": {
+        "type": "n8n_webhook",
+        "path": "/tool/list_projects"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Linear",
       "icon": "folder"
     },
@@ -84,16 +166,37 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "description": "Linear issue id." },
-          "title": { "type": "string" },
-          "description": { "type": "string" },
-          "priority": { "type": "integer", "description": "0=none,1=urgent,2=high,3=normal,4=low." },
-          "due_date": { "type": "string", "description": "ISO date, e.g. 2026-10-01." }
+          "id": {
+            "type": "string",
+            "description": "Linear issue id."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "description": "0=none,1=urgent,2=high,3=normal,4=low."
+          },
+          "due_date": {
+            "type": "string",
+            "description": "ISO date, e.g. 2026-10-01."
+          }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
-      "endpoint": { "type": "n8n_webhook", "path": "/tool/update_task" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "n8n_webhook",
+        "path": "/tool/update_task"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Linear",
       "icon": "edit"
     },
@@ -103,40 +206,92 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "description": "Linear issue id." },
-          "state": { "type": "string", "description": "Target state name, e.g. 'Done', 'In Progress', 'Todo'. Defaults to 'Done'." }
+          "id": {
+            "type": "string",
+            "description": "Linear issue id."
+          },
+          "state": {
+            "type": "string",
+            "description": "Target state name, e.g. 'Done', 'In Progress', 'Todo'. Defaults to 'Done'."
+          }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
-      "endpoint": { "type": "n8n_webhook", "path": "/tool/complete_task" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "n8n_webhook",
+        "path": "/tool/complete_task"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Linear",
       "icon": "check-circle"
     },
     {
       "name": "create_event",
-      "description": "Create a Google Calendar event. Provide ISO 8601 start/end with the -04:00 (America/Puerto_Rico) offset.",
+      "description": "Create a Google Calendar event. Pass the user's own words for the date and time — do NOT compute dates, weekdays or ISO timestamps yourself; the server resolves them in America/Puerto_Rico. The result contains a 'human' string: quote it verbatim in your confirmation.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "title": { "type": "string" },
-          "start": { "type": "string", "description": "ISO 8601 start, e.g. 2026-08-18T15:00:00-04:00" },
-          "end": { "type": "string", "description": "ISO 8601 end. If omitted, defaults to 1h after start." },
-          "description": { "type": "string" }
+          "title": {
+            "type": "string",
+            "description": "Event title, e.g. 'Reunión con la Contable Ruby'."
+          },
+          "date": {
+            "type": "string",
+            "description": "Day as the user said it: 'hoy', 'mañana', 'pasado mañana', 'el viernes', 'próximo martes', '25/11/2026' (day/month), '25 de noviembre', '2026-11-25'. Never compute it yourself."
+          },
+          "time": {
+            "type": "string",
+            "description": "Start time as the user said it: '9:30am', '9 am', '14:00', 'mediodía', '3 de la tarde'. Required unless it is already inside 'date'."
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "Length in minutes. Defaults to 60."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional notes for the event body."
+          },
+          "start": {
+            "type": "string",
+            "description": "Advanced/legacy: full ISO 8601 with -04:00 offset. Prefer date + time."
+          }
         },
-        "required": ["title", "start"]
+        "required": [
+          "title",
+          "date"
+        ]
       },
-      "endpoint": { "type": "n8n_webhook", "path": "/tool/create_event" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "n8n_webhook",
+        "path": "/tool/create_event"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Calendar",
       "icon": "calendar-plus"
     },
     {
       "name": "list_today_events",
-      "description": "List the user's upcoming Google Calendar events (from now through the next 7 days), sorted, with date and time.",
-      "input_schema": { "type": "object", "properties": {} },
-      "endpoint": { "type": "n8n_webhook", "path": "/tool/list_today_events" },
-      "channels": ["dashboard", "telegram"],
+      "description": "List the user's upcoming Google Calendar events for the next 7 days (not just today), sorted, with date and time.",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "endpoint": {
+        "type": "n8n_webhook",
+        "path": "/tool/list_today_events"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Calendar",
       "icon": "calendar"
     },
@@ -146,15 +301,35 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "title": { "type": "string" },
-          "content": { "type": "string" },
-          "folder": { "type": "string", "description": "Target folder, defaults to Inbox." },
-          "tags": { "type": "array", "items": { "type": "string" } }
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "folder": {
+            "type": "string",
+            "description": "Target folder, defaults to Inbox."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         },
-        "required": ["content"]
+        "required": [
+          "content"
+        ]
       },
-      "endpoint": { "type": "hermes_tool", "path": "/tool/note_save" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "hermes_tool",
+        "path": "/tool/note_save"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Notes / Brain",
       "icon": "file-plus"
     },
@@ -164,22 +339,45 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "text": { "type": "string", "description": "The single line to add (short)." },
-          "folder": { "type": "string", "description": "Optional folder, defaults to 'Quick Notes'." }
+          "text": {
+            "type": "string",
+            "description": "The single line to add (short)."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Optional folder, defaults to 'Quick Notes'."
+          }
         },
-        "required": ["text"]
+        "required": [
+          "text"
+        ]
       },
-      "endpoint": { "type": "hermes_tool", "path": "/tool/quick_note" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "hermes_tool",
+        "path": "/tool/quick_note"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Notes / Brain",
       "icon": "list-todo"
     },
     {
       "name": "brain_pull",
       "description": "Sync the local copy of the second brain with GitHub (git pull). Use when the user edited notes from Obsidian on another device and wants Rebeca to see them now, or when a brain search/graph looks out of date. A scheduler already does this every 15 minutes, so only call it on explicit request.",
-      "input_schema": { "type": "object", "properties": {} },
-      "endpoint": { "type": "hermes_tool", "path": "/tool/brain_pull" },
-      "channels": ["dashboard", "telegram"],
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "endpoint": {
+        "type": "hermes_tool",
+        "path": "/tool/brain_pull"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Notes / Brain",
       "icon": "refresh-cw"
     },
@@ -189,12 +387,24 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "subdir": { "type": "string", "description": "Optional subfolder to list." },
-          "depth": { "type": "integer", "description": "Tree depth (default 3)." }
+          "subdir": {
+            "type": "string",
+            "description": "Optional subfolder to list."
+          },
+          "depth": {
+            "type": "integer",
+            "description": "Tree depth (default 3)."
+          }
         }
       },
-      "endpoint": { "type": "hermes_tool", "path": "/tool/brain_list" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "hermes_tool",
+        "path": "/tool/brain_list"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Notes / Brain",
       "icon": "folder-tree"
     },
@@ -204,13 +414,27 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "query": { "type": "string", "description": "What to look for, in natural language." },
-          "limit": { "type": "integer", "description": "Max results (default 5)." }
+          "query": {
+            "type": "string",
+            "description": "What to look for, in natural language."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max results (default 5)."
+          }
         },
-        "required": ["query"]
+        "required": [
+          "query"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "search_brain_semantic" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "search_brain_semantic"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Notes / Brain",
       "icon": "search"
     },
@@ -220,15 +444,35 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "query": { "type": "string", "description": "The search query, in natural language." },
-          "limit": { "type": "integer", "description": "Max results, 1-10 (default 5)." },
-          "categories": { "type": "string", "description": "Optional SearXNG category, e.g. 'news' for recent news, 'general' (default)." },
-          "time_range": { "type": "string", "description": "Optional recency filter: day, week, month, or year." }
+          "query": {
+            "type": "string",
+            "description": "The search query, in natural language."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max results, 1-10 (default 5)."
+          },
+          "categories": {
+            "type": "string",
+            "description": "Optional SearXNG category, e.g. 'news' for recent news, 'general' (default)."
+          },
+          "time_range": {
+            "type": "string",
+            "description": "Optional recency filter: day, week, month, or year."
+          }
         },
-        "required": ["query"]
+        "required": [
+          "query"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "web_search" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "web_search"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Web",
       "icon": "globe"
     },
@@ -238,12 +482,23 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "query": { "type": "string", "description": "A PromQL expression, e.g. 'DCGM_FI_DEV_GPU_UTIL', 'node_filesystem_avail_bytes{mountpoint=\"/\"}', or 'up'." }
+          "query": {
+            "type": "string",
+            "description": "A PromQL expression, e.g. 'DCGM_FI_DEV_GPU_UTIL', 'node_filesystem_avail_bytes{mountpoint=\"/\"}', or 'up'."
+          }
         },
-        "required": ["query"]
+        "required": [
+          "query"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "query_metrics" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "query_metrics"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Homelab",
       "icon": "activity"
     },
@@ -252,10 +507,21 @@
       "description": "List files and folders in the user's Nextcloud, at an optional path. Use for 'what's in my Documents folder', 'list my files'. Returns items with name, path, isDir, size, mtime.",
       "input_schema": {
         "type": "object",
-        "properties": { "path": { "type": "string", "description": "Folder path, e.g. 'Documents' or 'Documents/2026'. Empty = root." } }
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Folder path, e.g. 'Documents' or 'Documents/2026'. Empty = root."
+          }
+        }
       },
-      "endpoint": { "type": "builtin", "name": "list_files" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "list_files"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Files",
       "icon": "folder"
     },
@@ -264,11 +530,24 @@
       "description": "Create a folder in Nextcloud at the given path.",
       "input_schema": {
         "type": "object",
-        "properties": { "path": { "type": "string", "description": "Full folder path to create, e.g. 'Documents/Proyectos'." } },
-        "required": ["path"]
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Full folder path to create, e.g. 'Documents/Proyectos'."
+          }
+        },
+        "required": [
+          "path"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "create_folder" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "create_folder"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Files",
       "icon": "folder-plus"
     },
@@ -278,13 +557,28 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "src": { "type": "string", "description": "Current path." },
-          "dst": { "type": "string", "description": "New path (move or rename)." }
+          "src": {
+            "type": "string",
+            "description": "Current path."
+          },
+          "dst": {
+            "type": "string",
+            "description": "New path (move or rename)."
+          }
         },
-        "required": ["src", "dst"]
+        "required": [
+          "src",
+          "dst"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "move_file" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "move_file"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Files",
       "icon": "move"
     },
@@ -293,11 +587,24 @@
       "description": "Delete a file/folder in Nextcloud (moves it to the Nextcloud trash).",
       "input_schema": {
         "type": "object",
-        "properties": { "path": { "type": "string", "description": "Path to delete." } },
-        "required": ["path"]
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path to delete."
+          }
+        },
+        "required": [
+          "path"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "delete_file" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "delete_file"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Files",
       "icon": "trash"
     },
@@ -307,22 +614,45 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "path": { "type": "string", "description": "Path to share." },
-          "password": { "type": "string", "description": "Optional password for the link." }
+          "path": {
+            "type": "string",
+            "description": "Path to share."
+          },
+          "password": {
+            "type": "string",
+            "description": "Optional password for the link."
+          }
         },
-        "required": ["path"]
+        "required": [
+          "path"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "share_file" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "share_file"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Files",
       "icon": "link"
     },
     {
       "name": "storage_usage",
       "description": "Report Nextcloud storage usage (used / total).",
-      "input_schema": { "type": "object", "properties": {} },
-      "endpoint": { "type": "builtin", "name": "storage_usage" },
-      "channels": ["dashboard", "telegram"],
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "endpoint": {
+        "type": "builtin",
+        "name": "storage_usage"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Files",
       "icon": "hard-drive"
     },
@@ -332,14 +662,32 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "node": { "type": "string", "description": "Node name: ocra, sadida, omarchy, aery, sram, sacro, xelor (and any others configured)." },
-          "command": { "type": "string", "description": "The exact shell command to run." },
-          "confirm": { "type": "boolean", "description": "Set true ONLY after the user explicitly approved a state-changing command." }
+          "node": {
+            "type": "string",
+            "description": "Node name: ocra, sadida, omarchy, aery, sram, sacro, xelor (and any others configured)."
+          },
+          "command": {
+            "type": "string",
+            "description": "The exact shell command to run."
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Set true ONLY after the user explicitly approved a state-changing command."
+          }
         },
-        "required": ["node", "command"]
+        "required": [
+          "node",
+          "command"
+        ]
       },
-      "endpoint": { "type": "builtin", "name": "run_on_node" },
-      "channels": ["dashboard", "telegram"],
+      "endpoint": {
+        "type": "builtin",
+        "name": "run_on_node"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
       "category": "Nodes",
       "icon": "terminal"
     }
