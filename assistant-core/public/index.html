@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>REBECA</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<!-- PWA: installable from the tailnet dashboard. use-credentials matters —
+     the manifest is fetched without cookies by default and the OAuth gate
+     would answer 401, which silently kills the install prompt. -->
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+<meta name="theme-color" content="#0d0d0d" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Asistente personal self-hosted: calendario, tareas, second brain, archivos y homelab." />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Rebeca" />
 <script src="https://cdn.jsdelivr.net/npm/force-graph@1.43.5/dist/force-graph.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.11/purify.min.js"></script>
@@ -230,6 +242,14 @@
     border: 1px solid var(--border); border-radius: 0; padding: 4px 9px; cursor: pointer; font-size: 14px; line-height: 1;
   }
   #convosToggle:hover { color: var(--text); border-color: var(--border-hi); }
+  /* Install button: hidden until the browser says the app is installable. */
+  #installBtn {
+    display: none; margin-left: 8px; background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 0; padding: 4px 9px; cursor: pointer;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .5px; line-height: 1.3;
+  }
+  #installBtn.show { display: inline-block; }
+  #installBtn:hover { color: var(--lime); border-color: var(--lime); }
   #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 40; }
   #overlay.show { display: block; }
   .convo-edit { flex: 1; background: var(--panel); border: 1px solid var(--lime); color: var(--text); font: inherit; font-size: 13px; padding: 2px 6px; border-radius: 0; outline: none; }
@@ -405,6 +425,7 @@
       <div class="logo">R</div>
       <h1>Rebeca</h1>
       <button id="convosToggle" title="Conversaciones" aria-label="Conversaciones">🗂</button>
+      <button id="installBtn" title="Instalar Rebeca como aplicación">INSTALAR</button>
       <div class="status"><span class="dot" id="healthDot"></span><span id="healthText" data-i18n="status_connecting">conectando</span></div>
       <div class="modelpick" id="modelPick">
         <button class="modelbtn" id="modelBtn" title="Modelo (auto = el router decide; clic para elegir)">auto · router</button>
@@ -1499,6 +1520,50 @@ setInterval(loadHealth, 30000);
 setInterval(loadCalendar, 300000); // keep upcoming events fresh (every 5 min)
 setInterval(loadHomelab, 30000);   // refresh homelab status
 setInterval(loadModels, 60000);    // refresh model availability
+
+/* ── PWA ─────────────────────────────────────────────────────────────────── */
+// Service worker: caches the shell only. API calls always hit the network, so
+// the dashboard can never show stale homelab state as if it were live.
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("[pwa] sw:", e.message));
+  });
+  // A new build was deployed while the app was open -> take it on next load.
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  });
+}
+
+// Install button: browsers only fire this when the app actually qualifies.
+let deferredInstall = null;
+addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  $("installBtn").classList.add("show");
+});
+$("installBtn").onclick = async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null;
+  $("installBtn").classList.remove("show");
+};
+addEventListener("appinstalled", () => $("installBtn").classList.remove("show"));
+
+// Manifest shortcuts land here: ?q=<cmd> sends it, ?compose=<text> just prefills.
+(() => {
+  const p = new URLSearchParams(location.search);
+  const q = p.get("q"), compose = p.get("compose");
+  if (!q && !compose) return;
+  const input = $("input");
+  input.value = q || compose;
+  if (q) send();
+  else { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  history.replaceState(null, "", location.pathname);   // keep the URL clean
+})();
 </script>
 </body>
 </html>

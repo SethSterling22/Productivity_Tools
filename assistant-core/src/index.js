@@ -43,6 +43,12 @@ function installAuthGate() {
     if (!authEnabled()) return;
     const p = req.url.split("?")[0];
     if (p === "/health" || p.startsWith("/auth/")) return;
+    // PWA assets must be reachable without a session: the manifest is fetched
+    // by the browser (sometimes without cookies) and a 401 there silently kills
+    // the install prompt, while the offline page has to render precisely when
+    // there is no way to reach the auth gate. None of these leak data.
+    if (p === "/manifest.webmanifest" || p === "/sw.js" || p === "/offline.html" ||
+        p === "/favicon.svg" || p.startsWith("/icons/")) return;
     // Internal service-to-service calls (n8n/Telegram) bypass OAuth via a shared token.
     if (config.internalToken && req.headers["x-internal-token"] === config.internalToken) return;
     // Watch access: a long secret in the URL (?wt=TOKEN) sets a signed cookie, so
@@ -186,10 +192,10 @@ app.get("/auth/me", async (req) => {
 });
 
 // ── Dashboard widget data sources (read-only) ──────────────────────────────
-// Today's calendar events, via the list_today_events tool webhook.
+// Upcoming calendar events (next 7 days), via the calendar tool webhook.
 app.get("/widgets/calendar", async () => {
   try {
-    return await dispatch("list_today_events", {});
+    return await dispatch("list_upcoming_events", {});
   } catch (err) {
     return { ok: false, error: err.message };
   }

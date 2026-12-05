@@ -278,8 +278,8 @@
       "icon": "calendar-plus"
     },
     {
-      "name": "list_today_events",
-      "description": "List the user's upcoming Google Calendar events for the next 7 days (not just today), sorted, with date and time.",
+      "name": "list_upcoming_events",
+      "description": "List the user's upcoming Google Calendar events for the next 7 days, sorted, with date and time. Use it for 'what's on my calendar', 'what do I have today/this week'.",
       "input_schema": {
         "type": "object",
         "properties": {}
@@ -690,6 +690,24 @@
       ],
       "category": "Nodes",
       "icon": "terminal"
+    },
+    {
+      "name": "help",
+      "description": "List every slash command Rebeca supports, grouped by area. Use it when the user asks what you can do or which commands exist.",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "endpoint": {
+        "type": "builtin",
+        "name": "help"
+      },
+      "channels": [
+        "dashboard",
+        "telegram"
+      ],
+      "category": "Help",
+      "icon": "help-circle"
     }
   ]
 }

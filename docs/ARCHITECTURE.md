@@ -327,7 +327,7 @@ Capabilities panel and in the `/` autocomplete.
 | Category | Tools | Dispatch |
 |---|---|---|
 | **Linear** | `create_task`, `create_plan`, `create_project`, `list_tasks`, `list_projects`, `update_task`, `complete_task` | n8n (`create_plan` is a builtin that orchestrates the others) |
-| **Calendar** | `create_event`, `list_today_events` | n8n |
+| **Calendar** | `create_event`, `list_upcoming_events` | n8n |
 | **Notes / Brain** | `save_note`, `search_brain` · `search_brain_semantic` | Hermes · builtin (RAG) |
 | **Web** | `web_search` | builtin → SearXNG |
 | **Homelab** | `query_metrics` | builtin → Prometheus |

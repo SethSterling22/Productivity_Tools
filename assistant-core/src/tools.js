@@ -29,7 +29,37 @@ const BUILTINS = {
   storage_usage: () => ncfs.quota(),
   // Nodes (SSH)
   run_on_node: (input) => runOnNode(input || {}),
+  // Help
+  help: () => ({ ok: true, result: HELP_TEXT }),
 };
+
+// Single source of truth for the slash commands, so /help never drifts from
+// what the Telegram router actually implements. Mirror this in BotFather.
+const HELP_TEXT = [
+  "Comandos de Rebeca",
+  "",
+  "▪ Calendario",
+  "/calendar <texto> — crea un evento (\"mañana 9:30am reunión con Ruby\")",
+  "/events — tu agenda de los próximos 7 días",
+  "",
+  "▪ Linear",
+  "/task <título> — crea una tarea",
+  "/tasks — tus tareas agrupadas por proyecto",
+  "/plan <objetivo> — propone proyecto y subtareas, y pide confirmación",
+  "",
+  "▪ Brain",
+  "/note <texto> — guarda una nota (@carpeta para ubicarla, #etiquetas)",
+  "/qn <texto> — añade una línea al checklist del mes",
+  "/brain <pregunta> — responde desde tus notas",
+  "",
+  "▪ Homelab y otros",
+  "/files [carpeta] — lista archivos en Nextcloud",
+  "/node <host> <pregunta> — consulta un nodo del homelab",
+  "/web <búsqueda> — busca en la web",
+  "/ask <texto> — chat normal, sin atajo",
+  "",
+  "Cualquier texto sin comando va directo a Rebeca. Las notas de voz también.",
+].join("\n");
 
 // Run a command on a node. Read-only commands run immediately; mutating commands
 // are refused unless `confirm:true` (the model must get the user's OK first).

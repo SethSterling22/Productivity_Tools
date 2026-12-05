@@ -218,7 +218,7 @@ Every capability is a descriptor in `tools.manifest.json`, grouped by `category`
 | Category | Tools | Backend |
 | --- | --- | --- |
 | **Linear** | `create_task`, `create_plan`, `create_project`, `list_tasks`, `list_projects`, `update_task`, `complete_task` | Linear GraphQL via n8n (+ a `create_plan` builtin that composes parent + subtasks) |
-| **Calendar** | `create_event`, `list_today_events` | Google Calendar via n8n (OAuth2) |
+| **Calendar** | `create_event`, `list_upcoming_events` | Google Calendar via n8n (OAuth2) |
 | **Notes / Brain** | `save_note`, `quick_note`, `brain_pull`, `search_brain`, `search_brain_semantic` | Hermes → git vault; RAG via Qdrant + Ollama embeddings |
 | **Web** | `web_search` | Self-hosted SearXNG |
 | **Homelab** | `query_metrics` | Prometheus (PromQL) |
@@ -232,7 +232,7 @@ state-changing ones unless the user explicitly confirmed the exact command.
 ### Telegram commands
 
 Zero-AI fast paths (dispatched straight to the tool): `/qn`, `/note`, `/task`,
-`/tasks`, `/today`, `/files`.
+`/tasks`, `/events`, `/files`.
 Routed through Rebeca (local model first): `/plan`, `/calendar`, `/brain`, `/web`,
 plus any free text or voice note.
 
@@ -242,14 +242,14 @@ plus any free text or voice note.
 | `/note <text>` | Save a full note in the Brain (`@folder` to route, `#tags` to label) |
 | `/task <title>` | Create a Linear task (auto-assigned) |
 | `/tasks` | List tasks grouped by project, subtasks nested |
-| `/today` | Upcoming calendar events |
+| `/events` | Calendar events for the next 7 days |
 | `/files [folder]` | List files in Nextcloud |
 | `/plan <goal>` | Propose project + parent + subtasks, then create on approval |
 | `/calendar <text>` | Create an event from natural language |
 | `/brain <question>` | Answer from the notes (semantic search) |
 | `/web <query>` | Search the web |
 
-Aliases: `/quick`=`/qn`, `/agenda`=`/today`, `/cal`=`/calendar`, `/show_brain`=`/brain`.
+Aliases: `/quick`=`/qn`, `/today`=`/agenda`=`/events`, `/cal`=`/calendar`, `/show_brain`=`/brain`.
 
 ### Brain sync (two-way)
 

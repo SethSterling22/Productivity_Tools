@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "Rebeca",
+  "short_name": "Rebeca",
+  "description": "Self-hosted personal assistant: calendar, Linear tasks, second brain, Nextcloud files and homelab nodes.",
+  "lang": "es",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Agenda",
+      "short_name": "Agenda",
+      "description": "Eventos de los proximos 7 dias",
+      "url": "/?q=%2Fevents",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Tareas",
+      "short_name": "Tareas",
+      "description": "Mis tareas de Linear",
+      "url": "/?q=%2Ftasks",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Nota rapida",
+      "short_name": "Nota",
+      "description": "Anadir una linea al checklist del mes",
+      "url": "/?compose=%2Fqn%20",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

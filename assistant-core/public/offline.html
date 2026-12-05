@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Rebeca — sin conexión</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="theme-color" content="#0d0d0d" />
+<style>
+  :root {
+    --bg: #0d0d0d; --panel: #151515; --border: #2c2c2c;
+    --text: #ededed; --muted: #8a8a80; --lime: #bcbf56;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); display: grid; place-items: center;
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px;
+  }
+  .card { max-width: 380px; text-align: center; }
+  .logo {
+    width: 44px; height: 44px; background: var(--lime); color: #0d0d0d;
+    display: grid; place-items: center; font-weight: 800; font-size: 22px;
+    font-family: var(--mono); margin: 0 auto 20px;
+  }
+  h1 { font-size: 17px; margin: 0 0 10px; font-weight: 600; }
+  p { color: var(--muted); margin: 0 0 8px; font-size: 13.5px; }
+  .hint { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-top: 18px; }
+  button {
+    margin-top: 22px; background: transparent; color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px; padding: 9px 20px;
+    font-family: var(--mono); font-size: 13px; cursor: pointer;
+  }
+  button:hover { border-color: var(--lime); color: var(--lime); }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f27e63; margin-right: 7px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">R</div>
+    <h1><span class="dot"></span>Sin conexión con Rebeca</h1>
+    <p>No se pudo alcanzar <strong>assistant-core</strong>. La interfaz está cacheada, pero el chat, las tareas y el homelab necesitan red.</p>
+    <p class="hint">Comprueba que Tailscale esté activo en este dispositivo y que Ocra esté encendido.</p>
+    <button onclick="location.replace('/')">Reintentar</button>
+  </div>
+  <script>
+    // Come back by itself the moment the device is online again.
+    addEventListener("online", () => location.replace("/"));
+  </script>
+</body>
+</html>
