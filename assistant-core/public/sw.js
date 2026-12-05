@@ -12,7 +12,7 @@
 //      a service worker is a hard error in Chrome — which would lock you out
 //      of the login flow the first time your session expired.
 
-const VERSION = "rebeca-v1";
+const VERSION = "rebeca-v2";
 const SHELL = `${VERSION}-shell`;
 
 // Same-origin shell. "/" is the start_url; index.html is what it resolves to.

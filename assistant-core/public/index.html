@@ -199,7 +199,7 @@
   .hdr-icon { margin-left: 12px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; }
   .hdr-icon:hover { color: var(--lime); }
   .hdr-icon svg { width: 16px; height: 16px; display: block; }
-  @media (max-width: 859px) { .hdr-icon { display: none; } }
+  .hdr-lbl { display: none; }   /* icon-only on desktop, labelled in the mobile menu */
   /* SSH terminal modal */
   #sshWrap { display: none; position: fixed; inset: 0; z-index: 88; background: rgba(0,0,0,.6); }
   #sshWrap.show { display: block; }
@@ -220,11 +220,18 @@
   #sshTerm .xterm, #sshTerm .xterm-viewport { height: 100% !important; background: #0d0d0d !important; }
   #langToggle { margin-left: 10px; background: var(--panel2); color: var(--muted); border: 1px solid var(--border); font-family: var(--mono); font-size: 10px; padding: 3px 8px; cursor: pointer; letter-spacing: 1px; }
   #langToggle:hover { border-color: var(--border-hi); color: var(--text); }
-  @media (max-width: 859px) { #langToggle { display: none; } }
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-thumb { background: #262626; }
   ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ── Header overflow menu ──
+     Desktop keeps every control inline (display: contents means the wrapper
+     adds no box of its own). Below 860px the same elements become a dropdown
+     instead of being hidden, which is what used to make the SSH terminal, the
+     model picker and the language toggle unreachable from the phone. */
+  #hdrTools { display: contents; }
+  #moreBtn { display: none; }
 
   /* ── Panel toggle (drawer) ── */
   #panelToggle {
@@ -281,8 +288,34 @@
   @media (max-width: 859px) {
     body { grid-template-columns: 1fr; }
     .chat { border-right: none; }
-    #panelToggle { display: inline-flex; align-items: center; margin-left: auto; }
+    #panelToggle { display: inline-flex; align-items: center; margin-left: 8px; }
     .brand .status { display: none; }
+    .brand { position: relative; }
+    #moreBtn {
+      display: inline-flex; align-items: center; margin-left: auto;
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 0; padding: 5px 10px; cursor: pointer; font-size: 15px; line-height: 1;
+    }
+    #moreBtn:hover, #moreBtn[aria-expanded="true"] { color: var(--lime); border-color: var(--lime); }
+    #hdrTools {
+      display: none; position: absolute; top: calc(100% + 1px); right: 8px; z-index: 70;
+      flex-direction: column; align-items: stretch; gap: 8px; min-width: 210px; padding: 10px;
+      background: var(--panel); border: 1px solid var(--border-hi);
+      box-shadow: 0 12px 30px rgba(0,0,0,.55);
+    }
+    #hdrTools.open { display: flex; }
+    #hdrTools > *, #hdrTools .modelpick { margin-left: 0; }
+    #hdrTools .modelbtn, #hdrTools #langToggle, #hdrTools #installBtn {
+      width: 100%; max-width: none; text-align: left; padding: 8px 10px; font-size: 11px;
+    }
+    #hdrTools .modelmenu { left: 0; right: 0; min-width: 0; }
+    #hdrTools #sshBtn {
+      color: var(--text); gap: 9px; padding: 8px 10px;
+      border: 1px solid var(--border); background: var(--panel2);
+      font-family: var(--mono); font-size: 11px; letter-spacing: .3px;
+    }
+    #hdrTools #sshBtn:hover { border-color: var(--lime); color: var(--lime); }
+    #hdrTools .hdr-lbl { display: inline; }
     .side {
       position: fixed; top: 0; right: 0; height: 100dvh; width: min(340px, 86vw);
       transform: translateX(100%); transition: transform .25s ease; z-index: 50;
@@ -320,7 +353,6 @@
   .mm-item.sel { color: var(--lime); }
   .mm-item.disabled { color: var(--muted); opacity: .5; cursor: default; }
   .mm-item.disabled:hover { background: none; }
-  @media (max-width: 859px) { .modelpick { display: none; } }
 
   /* ── Homelab / status widget ── */
   .svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -425,14 +457,20 @@
       <div class="logo">R</div>
       <h1>Rebeca</h1>
       <button id="convosToggle" title="Conversaciones" aria-label="Conversaciones">🗂</button>
-      <button id="installBtn" title="Instalar Rebeca como aplicación">INSTALAR</button>
       <div class="status"><span class="dot" id="healthDot"></span><span id="healthText" data-i18n="status_connecting">conectando</span></div>
-      <div class="modelpick" id="modelPick">
-        <button class="modelbtn" id="modelBtn" title="Modelo (auto = el router decide; clic para elegir)">auto · router</button>
-        <div class="modelmenu" id="modelMenu"></div>
+      <!-- On desktop this wrapper is `display: contents`, so the header lays out
+           exactly as before. Under 860px it becomes the overflow dropdown, which
+           is the only way these controls are reachable on a phone. -->
+      <div id="hdrTools">
+        <button id="installBtn" title="Instalar Rebeca como aplicación">INSTALAR</button>
+        <div class="modelpick" id="modelPick">
+          <button class="modelbtn" id="modelBtn" title="Modelo (auto = el router decide; clic para elegir)">auto · router</button>
+          <div class="modelmenu" id="modelMenu"></div>
+        </div>
+        <span id="sshBtn" class="hdr-icon" data-i18n-title="t_terminal" title="Node terminal (SSH)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3"/><line x1="13" y1="15" x2="17" y2="15"/></svg><span class="hdr-lbl" data-i18n="t_terminal_s">Terminal SSH</span></span>
+        <button id="langToggle" title="Idioma / Language">ES</button>
       </div>
-      <span id="sshBtn" class="hdr-icon" data-i18n-title="t_terminal" title="Node terminal (SSH)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 9l3 3-3 3"/><line x1="13" y1="15" x2="17" y2="15"/></svg></span>
-      <button id="langToggle" title="Idioma / Language">ES</button>
+      <button id="moreBtn" title="Más opciones" aria-label="Más opciones" aria-expanded="false">⋯</button>
       <button id="panelToggle" title="Panel" aria-label="Panel">☰</button>
     </div>
     <div class="messages" id="messages"></div>
@@ -571,7 +609,7 @@ const I18N = {
     prio_normal: "Normal", prio_urgent: "Urgente", prio_high: "Alta", prio_low: "Baja", prio_none: "Sin prioridad",
     card_files: "Archivos", files_root: "inicio", files_empty: "Carpeta vacía.", files_unavailable: "Nextcloud no disponible.", files_del_confirm: "¿Borrar", files_newfolder_ph: "Nombre de la nueva carpeta…", files_link_copied: "Enlace copiado al portapapeles", files_link_fail: "No se pudo copiar — enlace:",
     t_upload: "Subir", t_newfolder: "Nueva carpeta", t_refresh: "Actualizar", t_download: "Descargar", t_share: "Compartir (copiar enlace)", t_delete: "Borrar", t_taskmgr: "Abrir gestor", t_search: "Buscar", t_center: "Centrar",
-    t_terminal: "Terminal de nodos (SSH)", ssh_connect: "Conectar", ssh_title: "Terminal — SSH", ssh_disabled: "SSH desactivado (NODE_SSH_ENABLED=true)", ssh_connected: "conectado", ssh_disconnected: "desconectado",
+    t_terminal: "Terminal de nodos (SSH)", t_terminal_s: "Terminal SSH", ssh_connect: "Conectar", ssh_title: "Terminal — SSH", ssh_disabled: "SSH desactivado (NODE_SSH_ENABLED=true)", ssh_connected: "conectado", ssh_disconnected: "desconectado",
   },
   en: {
     send: "Send", card_events: "Upcoming events", card_tasks: "Tasks", card_homelab: "Homelab",
@@ -593,7 +631,7 @@ const I18N = {
     prio_normal: "Normal", prio_urgent: "Urgent", prio_high: "High", prio_low: "Low", prio_none: "No priority",
     card_files: "Files", files_root: "home", files_empty: "Empty folder.", files_unavailable: "Nextcloud unavailable.", files_del_confirm: "Delete", files_newfolder_ph: "New folder name…", files_link_copied: "Link copied to clipboard", files_link_fail: "Couldn't copy — link:",
     t_upload: "Upload", t_newfolder: "New folder", t_refresh: "Refresh", t_download: "Download", t_share: "Share (copy link)", t_delete: "Delete", t_taskmgr: "Open manager", t_search: "Search", t_center: "Center",
-    t_terminal: "Node terminal (SSH)", ssh_connect: "Connect", ssh_title: "Terminal — SSH", ssh_disabled: "SSH disabled (NODE_SSH_ENABLED=true)", ssh_connected: "connected", ssh_disconnected: "disconnected",
+    t_terminal: "Node terminal (SSH)", t_terminal_s: "SSH terminal", ssh_connect: "Connect", ssh_title: "Terminal — SSH", ssh_disabled: "SSH disabled (NODE_SSH_ENABLED=true)", ssh_connected: "connected", ssh_disconnected: "disconnected",
   },
 };
 function t(k) { return (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : (I18N.es[k] !== undefined ? I18N.es[k] : k); }
@@ -1127,6 +1165,29 @@ async function loadModels() {
 }
 $("modelBtn").onclick = (e) => { e.stopPropagation(); $("modelMenu").classList.toggle("open"); };
 document.addEventListener("click", (e) => { if (!e.target.closest("#modelPick")) $("modelMenu").classList.remove("open"); });
+
+// Header overflow menu (mobile only; on desktop #hdrTools is display:contents).
+const hdrTools = $("hdrTools"), moreBtn = $("moreBtn");
+const closeHdrTools = () => {
+  hdrTools.classList.remove("open");
+  moreBtn.setAttribute("aria-expanded", "false");
+  $("modelMenu").classList.remove("open");
+};
+moreBtn.onclick = (e) => {
+  e.stopPropagation();
+  const open = hdrTools.classList.toggle("open");
+  moreBtn.setAttribute("aria-expanded", String(open));
+  if (!open) $("modelMenu").classList.remove("open");
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#hdrTools") && !e.target.closest("#moreBtn")) closeHdrTools();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHdrTools(); });
+// Picking something closes the menu, except the model button, which opens its own.
+hdrTools.addEventListener("click", (e) => {
+  if (e.target.closest("#modelBtn")) return;
+  if (e.target.closest("#sshBtn, #langToggle, #installBtn, .mm-item")) closeHdrTools();
+});
 
 // ── Generic tool invocation (task widget + command palette) ──
 async function invokeTool(name, input) {
